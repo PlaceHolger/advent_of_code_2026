@@ -1,15 +1,24 @@
-
+#include <cassert>
+#include <cstdint>
 #include <iostream>
 #include <string>
 #include <vector>
 
-#include "..//FileUtils.h"
+#include "../FileUtils.h"
 
 //const char* kInputFile = "debuginput2.txt";
 //const char* kInputFile = "debuginput30.txt";
 const char* kInputFile = "input.txt";
 
-int main(int argc, char* argv[])
+constexpr bool IS_PART2 = false; //for part 2 we also want to count rotated squares, so we will need to check all the trees that are below the top corner tree as well, not just the ones in the same row
+
+struct Tree
+{
+    int row;
+    int col;
+};
+
+int main()
 {
     std::vector<std::string> input_map;
     if (!FileUtils::ReadWholeFile(kInputFile, input_map))
@@ -20,56 +29,62 @@ int main(int argc, char* argv[])
     
     const int map_height = static_cast<int>(input_map.size());
     const int map_width = static_cast<int>(input_map[0].size());
+    assert(map_height == map_width && map_height > 0 && map_width > 0 && "Input map must be square and non-empty");
     
-    //we will store for each line the columns that have a tree in them, so we can easily check if there is a tree at a given position
-    std::vector<std::vector<int>> tree_positions(map_height);
+    // Find all the trees in the map. This makes it easier to iterate through all the trees and find the squares they form.
+    std::vector<Tree> trees;
     for (int row = 0; row < map_height; ++row)
     {
         for (int col = 0; col < map_width; ++col)
         {
             if (input_map[row][col] == '#')
             {
-                tree_positions[row].push_back(col);
+                trees.push_back({ row, col });
             }
         }
     }
-    
-    //now we go over all the trees check the distance to the next tree, and then check if in that distance below us is also a tree, and if so if below the next tree is also a tree in that distance, because than we have a sqaure of trees, and we can count that square.
-    //if not we check the next tree (so the next larger square) and check if that is a valid tree square, and so on until we reach the end of the row, then we go to the next row and do the same.
-    unsigned int total_tree_squares = 0;
-    for (int row = 0; row < map_height; ++row)
+
+    unsigned total_tree_squares = 0;
+    // now we iterate through all the trees and...
+    for (size_t i = 0; i < trees.size(); ++i)
     {
-        const int num_trees = static_cast<int>(tree_positions[row].size());
-        //we go over all the trees in this row (-1 because we need at least 2 trees to form a square)        
-        for (int tree_index = 0; tree_index < num_trees - 1; ++tree_index)
+        const Tree topCornerTree = trees[i]; // this is the top corner of the square we are trying to find
+        for (size_t j = i + 1; j < trees.size(); ++j)  //any tree that is the same row or below the top corner tree can be the right corner of the square
         {
-            const int tree_col = tree_positions[row][tree_index];
-            //we check the distance to the next tree
-            for (int next_tree_index = tree_index + 1; next_tree_index < num_trees; ++next_tree_index)
+            // now we are looking for the right corner of the square same row or below the top corner, so we can calculate the other corners of the square
+            const int dx = trees[j].col - topCornerTree.col;
+            const int dy = trees[j].row - topCornerTree.row;
+            if (!IS_PART2 && dy > 0)
             {
-                const int next_tree_col = tree_positions[row][next_tree_index];
-                const int distance = next_tree_col - tree_col;
-                // okay, so we have the length of the square, now we just need to check in that distance below us if there is also a tree, and if so if below the next tree is also a tree in that distance, because than we have a sqaure of trees, and we can count that square.
-                //we need to check if we have enough rows below us to form a square (if not we can skip this tree and check the next one)
-                if (row + distance >= map_height)
-                {
-                    break; // square would be out of bounds, so we can skip this tree and check the next one
-                }
-                //okay, not out of bounds so lets check if there is a tree in that row
-                if (input_map[row + distance][tree_col] == '#')
-                {
-                    //okay, we have a triangle of trees, now we need to check if below the next tree is also a tree in that distance, because than we have a sqaure of trees, and we can count that square.
-                    if (input_map[row + distance][next_tree_col] == '#')
-                    {
-                        //okay, we have a square of trees, so we can count that square.
-                        total_tree_squares++;
-                    }
-                }
+                break; // we just need to check the trees that are in the same row. the upper line must be horizontal, so the right corner must be in the same row as the top corner
+            }
+            if (dx <= 0)
+            {
+                continue; // we only want to check trees that are to the right of the top corner tree, since we are looking for the right corner of the square
+            }
+            if (dy > topCornerTree.col || trees[j].row >= map_height - 1)  // dy is too large (to the left or bottom) and it will only get larger with the next lines, so we can break
+            {
+                break;
+            }
+
+            // Rotate the top-to-right side clockwise to find the other corners.
+            const int left_col = topCornerTree.col - dy;
+            const int left_row = topCornerTree.row + dx;
+            const int bottom_col = trees[j].col - dy;
+            const int bottom_row = trees[j].row + dx;
+            if (/*left_col < 0 || bottom_col < 0 ||*/ //already checked
+                left_row >= map_height || bottom_row >= map_height) // outside the map
+            {
+                continue;
+            }
+            if (input_map[left_row][left_col] == '#' &&
+                input_map[bottom_row][bottom_col] == '#') // does a tree exist at the other two corners of the square?
+            {
+                ++total_tree_squares;
             }
         }
     }
-     
-    std::cout << total_tree_squares << std::endl;                
-    
+
+    std::cout << total_tree_squares << std::endl;
     return 0;
 }
