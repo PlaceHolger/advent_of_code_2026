@@ -10,6 +10,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Day4", "Day4\Day4.vcxproj",
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Day5", "Day5\Day5.vcxproj", "{E203EC77-4589-4DBF-A214-EF51728A80ED}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Day6", "Day6\Day6.vcxproj", "{7DA3DE99-7A06-4B9F-91F2-687250C5FEEC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Win32 = Debug|Win32
@@ -58,5 +60,13 @@ Global
 		{E203EC77-4589-4DBF-A214-EF51728A80ED}.Release|Win32.Build.0 = Release|Win32
 		{E203EC77-4589-4DBF-A214-EF51728A80ED}.Release|x64.ActiveCfg = Release|x64
 		{E203EC77-4589-4DBF-A214-EF51728A80ED}.Release|x64.Build.0 = Release|x64
+		{7DA3DE99-7A06-4B9F-91F2-687250C5FEEC}.Debug|Win32.ActiveCfg = Debug|Win32
+		{7DA3DE99-7A06-4B9F-91F2-687250C5FEEC}.Debug|Win32.Build.0 = Debug|Win32
+		{7DA3DE99-7A06-4B9F-91F2-687250C5FEEC}.Debug|x64.ActiveCfg = Debug|x64
+		{7DA3DE99-7A06-4B9F-91F2-687250C5FEEC}.Debug|x64.Build.0 = Debug|x64
+		{7DA3DE99-7A06-4B9F-91F2-687250C5FEEC}.Release|Win32.ActiveCfg = Release|Win32
+		{7DA3DE99-7A06-4B9F-91F2-687250C5FEEC}.Release|Win32.Build.0 = Release|Win32
+		{7DA3DE99-7A06-4B9F-91F2-687250C5FEEC}.Release|x64.ActiveCfg = Release|x64
+		{7DA3DE99-7A06-4B9F-91F2-687250C5FEEC}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 EndGlobal

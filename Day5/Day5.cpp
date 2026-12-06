@@ -141,12 +141,9 @@ int main(int argc, char* argv[])
         Action action = parseAction(action_str.substr(1, action_str.size() - 2));
         actions.push_back(action);
     }
-
-    uint64_t sumOfResults = 0;    
     
     if (!IS_PART2)
     { 
-
         constexpr int num_button_presses = 3;
         
         for (int press = 0; press < num_button_presses; ++press)
@@ -194,6 +191,8 @@ int main(int argc, char* argv[])
             results = std::move(next);
         }
     }
+    
+    uint64_t sumOfResults = 0;   
     for (const int result : results)
     {
         sumOfResults += result;
