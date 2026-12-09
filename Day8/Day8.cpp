@@ -1,17 +1,18 @@
 
 #include <cstdint>
+#include <cmath>
 #include <iostream>
 #include <string>
 
 //test data
 // const std::string seed = "abcde";
-// const int password_start = 60;
-// const int password_length = 8;
+// constexpr int password_start = 60;
+// constexpr int password_length = 8;
 
 //real data
-const std::string seed = "kpscdgjf";
-constexpr int password_start = 1449;
-constexpr int password_length = 16;
+ const std::string seed = "kpscdgjf";
+ constexpr int password_start = 1449;
+ constexpr int password_length = 16;
 
 int main(int argc, char* argv[])
 {
@@ -49,7 +50,31 @@ int main(int argc, char* argv[])
         ++step;
     }
     
-    std::cout << current_value.substr(password_start-1, password_length) << std::endl;
+    std::cout << "Part 1: " << current_value.substr(password_start-1, password_length) << std::endl;
+    
+    // part2: the string is far too big to build, so we trace each wanted (1-based) position backwards until it lands in the seed.
+    // Step N appends N letters, so after step N the length is seed + N*(N+1)/2.
+    // The k-th letter appended in step N is a copy of position 2N - k.
+    // Return the character at a 1-based position without building the full string.
+    const auto char_at = [](uint64_t pos) -> char
+    {
+        const uint64_t seed_len = seed.length(); // Positions within the seed need no lookup.
+        while (pos > seed_len)
+        {
+            const uint64_t added = pos - seed_len; // Count appended characters up to this position.
+            const uint64_t step = static_cast<uint64_t>(
+                std::ceil((std::sqrt(1.0 + 8.0 * added) - 1.0) / 2.0)); // Invert the triangular-number formula.
+            const uint64_t offset = added - (step - 1) * step / 2; // Find its index within this step's block.
+            pos = 2 * step - offset; // Jump to the earlier position this character was copied from.
+        }
+        return seed[pos - 1]; // Convert the 1-based position to a string index.
+    };
+    
+    const uint64_t password_start2 = 100000000000000ull + password_start; // Apply the part-two start offset.
+    std::string password2;
+    for (int i = 0; i < password_length; ++i)
+        password2 += char_at(password_start2 + i); // Resolve each password character independently.
+    std::cout << "Part 2: " << password2 << std::endl;
 
 
     return 0;
